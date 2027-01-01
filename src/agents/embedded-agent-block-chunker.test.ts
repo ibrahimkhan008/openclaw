@@ -114,6 +114,17 @@ function* numberStreamCases(minChars: number) {
 }
 
 describe("EmbeddedBlockChunker", () => {
+  it("preserves the reported streamed Markdown link across the preferred cap", () => {
+    const url = `https://outlook.office365.com/owa/?itemid=${"A".repeat(112)}%3D%3D&exvsurl=1&path=/calendar/item`;
+    const link = `[invite](${url})`;
+    const source = `Purpose: customer context. ${link}\n\nWhat matters`;
+    const chunker = paragraphChunker(20, 73);
+    const { chunks, metadata } = streamChunks(chunker, source, 1);
+    expectSourceCoverage(metadata, source);
+    expectDrained(chunker, source.length);
+    expect(chunks.some((chunk) => chunk.includes(link))).toBe(true);
+  });
+
   it.each([
     ["prefix words ", "`a b`", "", "a b"],
     ["abcdefghijk ", "``x! y``", " after", "x! y"],
